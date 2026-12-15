@@ -4,14 +4,24 @@ import { sb } from '@/lib/supabase'
 import { rs } from '@/lib/util'
 import { localSales } from '@/lib/offline'
 import { getSettings } from '@/lib/settings'
-export default function ReceiptModal({ id, onClose }) {
+import { getDevice } from '@/lib/device'
+export default function ReceiptModal({ id, sale, auto, onClose }) {
   const [s, setS] = useState(null), [st, setSt] = useState({ name: '100 Mart' })
   useEffect(() => {
     setSt(getSettings())
+    if (sale) { setS(sale); return }
     if (String(id).startsWith('L')) { setS(localSales()[id] || false); return }
     sb.from('sales').select('*,sale_items(*)').eq('id', id).single().then(({ data }) => setS(data || false))
-  }, [id])
-  const print = () => { document.body.classList.add('printreceipt'); window.print(); document.body.classList.remove('printreceipt') }
+  }, [id, sale])
+  const print = () => {
+    document.body.style.setProperty('--pw', getDevice().width === '58' ? '48mm' : '72mm')
+    document.body.classList.add('printreceipt'); window.print(); document.body.classList.remove('printreceipt')
+  }
+  useEffect(() => {
+    if (!auto || !s) return
+    const t = setTimeout(() => { print(); if (getDevice().autoClose) setTimeout(onClose, 300) }, 350)
+    return () => clearTimeout(t)
+  }, [auto, s])
   const sub = s ? s.sale_items.reduce((a, i) => a + i.qty * i.price, 0) : 0
   return <div className="rmodal"><div className="rbox">
     {s === null ? <p>Loading...</p> : s === false ? <p>Receipt not found</p> : <div className="receipt">

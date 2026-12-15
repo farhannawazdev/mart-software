@@ -5,7 +5,7 @@ import { useRouter, usePathname } from 'next/navigation'
 import { sb } from '@/lib/supabase'
 import { getQ, sync, cachedMe, saveMe, refreshCache } from '@/lib/offline'
 import { getSettings, loadSettings } from '@/lib/settings'
-const NAV = [['dashboard', 'Dashboard', 'finance'], ['pos', 'POS', 'pos'], ['products', 'Products', 'products'], ['shelves', 'Shelves', 'shelves'], ['barcodes', 'Barcodes', 'barcode'], ['sales', 'Sales', 'sales'],
+const NAV = [['dashboard', 'Dashboard', 'finance'], ['pos', 'POS', 'pos'], ['devices', 'Printer & Scanner', 'pos'], ['products', 'Products', 'products'], ['shelves', 'Shelves', 'shelves'], ['barcodes', 'Barcodes', 'barcode'], ['sales', 'Sales', 'sales'],
   ['finance', 'Finance', 'finance'], ['notifications', 'Notifications', 'notifications'], ['users', 'Users', 'users'], ['settings', 'Settings', 'settings'], ['setup', 'System Check', 'users']]
 const beep = () => { try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); setTimeout(() => { o.stop(); c.close() }, 500) } catch { } }
 function Go({ to }) { const r = useRouter(); useEffect(() => { r.replace(to) }, []); return <p>Loading...</p> }
